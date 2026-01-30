@@ -11,10 +11,12 @@ export function useFaceDetection(
 ) {
   const [result, setResult] = useState<DetectionResult | null>(null);
   const [fps, setFps] = useState(0);
+  const [frameTime, setFrameTime] = useState(0);
   const [history, setHistory] = useState<DetectionResult[]>([]);
   const runningRef = useRef(false);
   const rafRef = useRef(0);
   const frameCountRef = useRef(0);
+  const frameTimeSumRef = useRef(0);
   const lastFpsTimeRef = useRef(performance.now());
 
   const detect = useCallback(async () => {
@@ -26,10 +28,12 @@ export function useFaceDetection(
       return;
     }
 
+    const t0 = performance.now();
     const detection = await faceapi
       .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 }))
       .withFaceLandmarks()
       .withFaceExpressions();
+    frameTimeSumRef.current += performance.now() - t0;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) {
@@ -84,12 +88,15 @@ export function useFaceDetection(
       setHistory((prev) => [...prev.slice(-(MAX_HISTORY - 1)), newResult]);
     }
 
-    // FPS counter
+    // FPS + avg frame time counter
     frameCountRef.current++;
     const now = performance.now();
     if (now - lastFpsTimeRef.current >= 1000) {
-      setFps(frameCountRef.current);
+      const count = frameCountRef.current;
+      setFps(count);
+      setFrameTime(count > 0 ? frameTimeSumRef.current / count : 0);
       frameCountRef.current = 0;
+      frameTimeSumRef.current = 0;
       lastFpsTimeRef.current = now;
     }
 
@@ -109,5 +116,5 @@ export function useFaceDetection(
     };
   }, [isReady, detect]);
 
-  return { result, fps, history };
+  return { result, fps, frameTime, history };
 }

@@ -3,6 +3,7 @@ import { loadModels } from './utils/faceapi-loader';
 import { WebcamView } from './components/WebcamView';
 import { EmotionDashboard } from './components/EmotionDashboard';
 import { EmotionHistory } from './components/EmotionHistory';
+import { ModelLog } from './components/ModelLog';
 import { StatusIndicator } from './components/StatusIndicator';
 import type { DetectionResult } from './types/emotions';
 
@@ -21,6 +22,7 @@ export default function App() {
   const [modelsError, setModelsError] = useState<string | null>(null);
   const [result, setResult] = useState<DetectionResult | null>(null);
   const [fps, setFps] = useState(0);
+  const [frameTime, setFrameTime] = useState(0);
   const [history, setHistory] = useState<DetectionResult[]>([]);
   const [cameraActive, setCameraActive] = useState(false);
 
@@ -31,9 +33,10 @@ export default function App() {
   }, []);
 
   const handleDetection = useCallback(
-    (r: DetectionResult | null, f: number, h: DetectionResult[]) => {
+    (r: DetectionResult | null, f: number, ft: number, h: DetectionResult[]) => {
       setResult(r);
       setFps(f);
+      setFrameTime(ft);
       setHistory(h);
       if (!cameraActive && h.length > 0) setCameraActive(true);
     },
@@ -79,8 +82,15 @@ export default function App() {
         </div>
 
         {/* Full-width history timeline below both columns */}
-        <div className="mt-6">
+        <div className="mt-6 flex flex-col gap-6">
           <EmotionHistory history={history} />
+          <ModelLog
+            history={history}
+            modelsLoaded={modelsLoaded}
+            modelsError={modelsError}
+            fps={fps}
+            frameTime={frameTime}
+          />
         </div>
       </main>
     </div>

@@ -5,7 +5,7 @@ import type { DetectionResult } from '../types/emotions';
 
 interface Props {
   modelsLoaded: boolean;
-  onDetection: (result: DetectionResult | null, fps: number, history: DetectionResult[]) => void;
+  onDetection: (result: DetectionResult | null, fps: number, frameTime: number, history: DetectionResult[]) => void;
 }
 
 /**
@@ -22,11 +22,11 @@ interface Props {
 export function WebcamView({ modelsLoaded, onDetection }: Props) {
   const { videoRef, isReady, error, start, stop } = useWebcam();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { result, fps, history } = useFaceDetection(videoRef, canvasRef, isReady && modelsLoaded);
+  const { result, fps, frameTime, history } = useFaceDetection(videoRef, canvasRef, isReady && modelsLoaded);
 
   useEffect(() => {
-    onDetection(result, fps, history);
-  }, [result, fps, history, onDetection]);
+    onDetection(result, fps, frameTime, history);
+  }, [result, fps, frameTime, history, onDetection]);
 
   useEffect(() => {
     return () => { stop(); };
